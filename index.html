@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trinidad Postres · Repostería artesanal</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Parisienne&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     TRINIDAD POSTRES
+     CONFIGURACION RAPIDA (todo esta en el <script> al final):
+       - WHATSAPP_NUMBER  -> numero para recibir pedidos
+       - PRODUCTS         -> tus postres (nombre, precio, imagen)
+     Para cambiar el nombre de la tienda edita el <title> y los textos del hero.
+     ============================================================ */
+
+  :root {
+    --cream:      #f8f1ec;
+    --cream-deep: #f1e4db;
+    --nude:       #e7c9b4;
+    --nude-soft:  #efd9c9;
+    --blush:      #d99e8a;
+    --blush-deep: #c47e68;
+    --sepia:      #a9714f;
+    --ink:        #5c4434;
+    --ink-soft:   #8a7460;
+    --line:       #e6d3c5;
+    --card:       #fffaf6;
+    --wa:         #25D366;
+    --shadow:     0 18px 50px -22px rgba(92,68,52,.45);
+    --shadow-sm:  0 8px 24px -14px rgba(92,68,52,.4);
+    --r:          22px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Jost", sans-serif; font-weight: 300;
+    color: var(--ink); background: var(--cream);
+    line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(60% 50% at 85% 0%, rgba(231,201,180,.55), transparent 60%),
+      radial-gradient(50% 45% at 5% 100%, rgba(217,158,138,.22), transparent 60%);
+  }
+  .stage { position: relative; z-index: 1; }
+  .script { font-family: "Parisienne", cursive; font-weight: 400; }
+  .serif  { font-family: "Cormorant Garamond", serif; }
+
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(248,241,236,.82); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    max-width: 1140px; margin: 0 auto; padding: 14px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo .mark {
+    width: 42px; height: 42px; flex-shrink: 0; border-radius: 50%;
+    background: var(--nude); display: grid; place-items: center;
+    box-shadow: inset 0 0 0 1px rgba(169,113,79,.25);
+  }
+  .logo .mark span { font-family:"Parisienne",cursive; font-size: 1.4rem; color: var(--sepia); line-height: 1; padding-top: 3px; }
+  .logo .name { line-height: 1.05; }
+  .logo .name b { font-family:"Cormorant Garamond",serif; font-weight: 600; font-size: 1.15rem; letter-spacing: .02em; display: block; }
+  .logo .name em { font-style: normal; font-size: .64rem; letter-spacing: .34em; text-transform: uppercase; color: var(--ink-soft); }
+
+  .cart-btn {
+    position: relative; cursor: pointer; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); border-radius: 999px; padding: 10px 16px;
+    font-family:"Jost",sans-serif; font-size: .82rem; letter-spacing: .04em; font-weight: 400;
+    display: inline-flex; align-items: center; gap: 9px;
+    transition: border-color .2s, box-shadow .2s, transform .1s;
+  }
+  .cart-btn:hover { border-color: var(--blush); box-shadow: var(--shadow-sm); }
+  .cart-btn:active { transform: scale(.97); }
+  .cart-btn svg { width: 18px; height: 18px; stroke: var(--sepia); }
+  .cart-count {
+    background: var(--blush); color: #fff; border-radius: 999px;
+    min-width: 20px; height: 20px; padding: 0 6px; font-size: .72rem;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 500;
+  }
+
+  .hero {
+    max-width: 1140px; margin: 0 auto;
+    padding: clamp(40px,8vw,86px) 22px clamp(30px,5vw,54px);
+    display: grid; grid-template-columns: 1.05fr .95fr;
+    gap: clamp(24px,5vw,60px); align-items: center;
+  }
+  .hero .kicker { font-size: .72rem; letter-spacing: .42em; text-transform: uppercase; color: var(--blush-deep); margin-bottom: 18px; }
+  .hero h1 {
+    font-family:"Cormorant Garamond",serif; font-weight: 500;
+    font-size: clamp(2.6rem,8vw,4.6rem); line-height: .98; letter-spacing: -.01em; color: var(--ink);
+  }
+  .hero h1 .script { display: block; color: var(--sepia); font-size: clamp(3.4rem,11vw,6rem); line-height: .8; margin: -.05em 0 .04em -.04em; }
+  .hero p { margin: 22px 0 30px; max-width: 40ch; font-size: 1.02rem; color: var(--ink-soft); }
+  .hero .cta {
+    display: inline-flex; align-items: center; gap: 10px; background: var(--sepia); color: var(--cream);
+    border: none; cursor: pointer; text-decoration: none; padding: 14px 28px; border-radius: 999px;
+    font-family:"Jost",sans-serif; font-size: .9rem; letter-spacing: .06em;
+    transition: background .2s, transform .12s; box-shadow: var(--shadow-sm);
+  }
+  .hero .cta:hover { background: var(--ink); transform: translateY(-2px); }
+  .hero .cta:active { transform: translateY(0); }
+
+  .hero-art { position: relative; display: grid; place-items: center; }
+  .disc {
+    width: min(78%,360px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, var(--nude-soft), var(--nude) 72%);
+    display: grid; place-items: center; position: relative;
+    box-shadow: 0 30px 60px -28px rgba(169,113,79,.6), inset 0 0 0 1px rgba(169,113,79,.18);
+  }
+  .disc::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; border: 1px solid rgba(169,113,79,.22); }
+  .disc .stack { display: grid; place-items: center; gap: 2px; }
+  .disc .floral { width: clamp(120px, 40%, 170px); height: auto; }
+  .disc .mono { font-family:"Parisienne",cursive; font-size: clamp(2.4rem,9vw,3.6rem); color: var(--sepia); line-height: .9; text-shadow: 0 2px 10px rgba(255,255,255,.4); }
+
+  .divider { max-width: 1140px; margin: 0 auto; padding: 8px 22px 0; display: flex; align-items: center; gap: 18px; color: var(--sepia); }
+  .divider .rule { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); }
+  .divider svg { width: 38px; height: 38px; opacity: .8; }
+
+  .section-head { max-width: 1140px; margin: 0 auto; padding: 38px 22px 4px; text-align: center; }
+  .section-head .eyebrow { font-size: .7rem; letter-spacing: .4em; text-transform: uppercase; color: var(--blush-deep); }
+  .section-head h2 { font-family:"Cormorant Garamond",serif; font-weight: 500; font-size: clamp(1.9rem,5vw,2.8rem); margin-top: 6px; }
+  .section-head p { color: var(--ink-soft); margin-top: 6px; }
+
+  .grid {
+    max-width: 1140px; margin: 0 auto; padding: 30px 22px 130px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(248px,1fr)); gap: 26px;
+  }
+  .card {
+    position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+  .card .photo {
+    aspect-ratio: 4 / 5; position: relative;
+    background: linear-gradient(160deg, var(--nude-soft), var(--cream-deep));
+    background-size: cover; background-position: center; display: grid; place-items: center;
+  }
+  .card .photo .ph { display: grid; place-items: center; gap: 8px; color: var(--sepia); opacity: .55; }
+  .card .photo .ph svg { width: 46px; height: 46px; }
+  .card .photo .ph span { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; }
+  .card .photo.has-img .ph { display: none; }
+
+  .card .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card .body .name { font-family:"Cormorant Garamond",serif; font-weight: 600; font-size: 1.32rem; line-height: 1.1; }
+  .card .body .desc { color: var(--ink-soft); font-size: .86rem; flex: 1; }
+  .card .body .row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 12px; }
+  .card .body .price { font-family:"Cormorant Garamond",serif; font-weight: 600; font-size: 1.3rem; color: var(--ink); }
+  .card .body .price small { font-family:"Jost",sans-serif; font-size: .72rem; color: var(--ink-soft); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+
+  .add {
+    border: none; cursor: pointer; background: var(--nude); color: var(--ink);
+    border-radius: 999px; padding: 10px 18px;
+    font-family:"Jost",sans-serif; font-size: .8rem; letter-spacing: .05em;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: background .2s, color .2s, transform .1s;
+  }
+  .add svg { width: 15px; height: 15px; }
+  .add:hover { background: var(--sepia); color: var(--cream); }
+  .add:active { transform: scale(.96); }
+  .add.added { background: var(--blush); color: #fff; }
+
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(92,68,52,.42); backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(430px,100%);
+    background: var(--cream); transform: translateX(105%);
+    transition: transform .34s cubic-bezier(.4,0,.1,1);
+    display: flex; flex-direction: column; box-shadow: -20px 0 60px -20px rgba(92,68,52,.5);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer .top { padding: 22px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+  .drawer .top h3 { font-family:"Cormorant Garamond",serif; font-weight: 600; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+  .drawer .top h3 svg { width: 22px; height: 22px; stroke: var(--sepia); }
+  .close { border: none; background: none; cursor: pointer; color: var(--ink-soft); display: grid; place-items: center; padding: 4px; }
+  .close svg { width: 24px; height: 24px; }
+  .close:hover { color: var(--ink); }
+
+  .items { flex: 1; overflow-y: auto; padding: 8px 24px; }
+  .empty { text-align: center; padding: 70px 20px; color: var(--ink-soft); }
+  .empty svg { width: 60px; height: 60px; stroke: var(--nude); margin-bottom: 14px; }
+  .empty p { font-family:"Cormorant Garamond",serif; font-size: 1.3rem; }
+  .empty span { font-size: .85rem; }
+
+  .item { display: flex; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .item .thumb { width: 62px; height: 62px; border-radius: 14px; flex-shrink: 0; background: linear-gradient(160deg, var(--nude-soft), var(--cream-deep)) center/cover; display: grid; place-items: center; }
+  .item .thumb svg { width: 24px; height: 24px; stroke: var(--sepia); opacity: .5; }
+  .item .meta { flex: 1; min-width: 0; }
+  .item .meta .n { font-family:"Cormorant Garamond",serif; font-weight: 600; font-size: 1.08rem; line-height: 1.15; }
+  .item .meta .p { color: var(--ink-soft); font-size: .82rem; }
+  .qty { display: flex; align-items: center; gap: 10px; }
+  .qty button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; color: var(--ink); display: grid; place-items: center; transition: border-color .2s, background .2s; }
+  .qty button:hover { border-color: var(--sepia); background: var(--nude-soft); }
+  .qty button svg { width: 13px; height: 13px; }
+  .qty span { min-width: 18px; text-align: center; font-weight: 400; }
+
+  .foot { padding: 20px 24px 24px; border-top: 1px solid var(--line); background: var(--cream-deep); }
+  .total { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .total .l { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+  .total .v { font-family:"Cormorant Garamond",serif; font-weight: 600; font-size: 1.8rem; }
+  .checkout {
+    width: 100%; border: none; cursor: pointer; background: var(--wa); color: #fff; border-radius: 999px; padding: 16px;
+    font-family:"Jost",sans-serif; font-size: .95rem; letter-spacing: .04em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 11px;
+    transition: filter .2s, transform .12s; box-shadow: 0 12px 26px -12px rgba(37,211,102,.7);
+  }
+  .checkout svg { width: 20px; height: 20px; }
+  .checkout:hover:not(:disabled) { filter: brightness(.96); transform: translateY(-1px); }
+  .checkout:disabled { background: var(--line); color: var(--ink-soft); cursor: not-allowed; box-shadow: none; }
+  .note { text-align: center; font-size: .76rem; color: var(--ink-soft); margin-top: 12px; }
+
+  footer { border-top: 1px solid var(--line); }
+  .foot-in { max-width: 1140px; margin: 0 auto; padding: 40px 22px 56px; text-align: center; }
+  .foot-in .script { font-size: 2.4rem; color: var(--sepia); }
+  .foot-in p { color: var(--ink-soft); font-size: .85rem; margin-top: 6px; }
+  .foot-in a { color: var(--blush-deep); text-decoration: none; }
+  .foot-in a:hover { text-decoration: underline; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; text-align: center; padding-top: 34px; }
+    .hero p { margin-left: auto; margin-right: auto; }
+    .hero-art { order: -1; }
+    .disc { width: min(64%,260px); }
+    .logo .name em { display: none; }
+  }
+  @media (max-width: 420px) {
+    .grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .card .body { padding: 14px; }
+    .card .body .name { font-size: 1.08rem; }
+    .card .body .desc { display: none; }
+    .add { padding: 9px 12px; font-size: .72rem; }
+    .card .body .row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="stage">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="floral">
+      <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M100 168 C100 130 99 110 100 86"/>
+        <path d="M100 150 C78 146 60 150 50 138 C66 134 86 138 100 150 Z"/>
+        <path d="M100 132 C124 130 142 136 152 124 C134 120 114 122 100 132 Z"/>
+        <g transform="translate(64,70)">
+          <ellipse cx="0" cy="-16" rx="12" ry="18"/>
+          <ellipse cx="16" cy="-4" rx="12" ry="18" transform="rotate(72 16 -4)"/>
+          <ellipse cx="9" cy="16" rx="12" ry="18" transform="rotate(144 9 16)"/>
+          <ellipse cx="-9" cy="16" rx="12" ry="18" transform="rotate(216 -9 16)"/>
+          <ellipse cx="-16" cy="-4" rx="12" ry="18" transform="rotate(288 -16 -4)"/>
+          <circle cx="0" cy="0" r="5"/>
+        </g>
+        <g transform="translate(134,76)">
+          <path d="M0 18 C-14 6 -14 -14 0 -22 C14 -14 14 6 0 18 Z"/>
+          <path d="M0 18 C-6 4 -6 -10 0 -22"/>
+          <path d="M0 18 C6 4 6 -10 0 -22"/>
+        </g>
+        <path d="M100 168 C92 176 86 184 88 196"/>
+        <circle cx="88" cy="198" r="2.4" fill="currentColor"/>
+        <circle cx="96" cy="190" r="2.4" fill="currentColor"/>
+      </g>
+    </g>
+    <g id="sprig">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M50 8 C50 22 50 30 50 44"/>
+        <path d="M50 18 C40 16 34 18 30 12 C38 10 46 12 50 18"/>
+        <path d="M50 26 C60 24 66 26 70 20 C62 18 54 20 50 26"/>
+        <ellipse cx="50" cy="8" rx="5" ry="7"/>
+      </g>
+    </g>
+    <g id="cart-ico"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.6 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21.5 8H6.2M9 21a1 1 0 1 0 0 .01M18 21a1 1 0 1 0 0 .01"/></g>
+  </defs>
+</svg>
+
+<header>
+  <div class="bar">
+    <div class="logo">
+      <div class="mark"><span>Me</span></div>
+      <div class="name"><b>Trinidad Postres</b><em>Reposteria artesanal</em></div>
+    </div>
+    <button class="cart-btn" id="openCart" aria-label="Abrir carrito">
+      <svg viewBox="0 0 24 24"><use href="#cart-ico"/></svg>
+      Carrito <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <p class="kicker">Hecho con amor, endulza tu dia</p>
+    <h1>Dulzura que <span class="script">se siente</span> en casa</h1>
+    <p>Postres artesanales preparados por encargo. Elige tus favoritos y te enviamos el pedido directo a nuestro WhatsApp.</p>
+    <a href="#menu" class="cta">Ver el menu &rarr;</a>
+  </div>
+  <div class="hero-art">
+    <div class="disc">
+      <div class="stack">
+        <svg class="floral" viewBox="0 0 200 210" style="color: var(--sepia)" aria-hidden="true"><use href="#floral"/></svg>
+        <div class="mono">Me</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">
+  <span class="rule"></span>
+  <svg viewBox="0 0 100 52" aria-hidden="true"><use href="#sprig"/></svg>
+  <span class="rule"></span>
+</div>
+
+<div class="section-head" id="menu">
+  <div class="eyebrow">Nuestro menu</div>
+  <h2>Antojos del dia</h2>
+  <p>Selecciona y agrega a tu pedido</p>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Carrito de compras">
+  <div class="top">
+    <h3><svg viewBox="0 0 24 24"><use href="#cart-ico"/></svg> Tu pedido</h3>
+    <button class="close" id="closeCart" aria-label="Cerrar carrito">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="items" id="items"></div>
+  <div class="foot">
+    <div class="total"><span class="l">Total estimado</span><span class="v" id="total">RD$0</span></div>
+    <button class="checkout" id="checkout" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm5.3 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.5-1.2-2.9 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.5-.3.4c-.1.1-.3.3-.1.6.1.3.7 1.1 1.4 1.8 1 .9 1.8 1.1 2 1.2.3.1.4.1.6-.1l.7-.9c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg>
+      Enviar pedido por WhatsApp
+    </button>
+    <p class="note">Se abrira WhatsApp con tu lista lista para enviar.</p>
+  </div>
+</aside>
+
+<footer>
+  <div class="foot-in">
+    <div class="script">Trinidad Postres</div>
+    <p>Pedidos por WhatsApp &middot; <a href="https://wa.me/18296375178" target="_blank" rel="noopener">+1 (829) 637-5178</a></p>
+    <p>Hecho con amor y mucha azucar</p>
+  </div>
+</footer>
+
+</div>
+
+<script>
+  /* ============================================================
+     1) NUMERO DE WHATSAPP (formato internacional, solo digitos)
+     ============================================================ */
+  const WHATSAPP_NUMBER = "18296375178";
+
+  /* ============================================================
+     2) MONEDA (texto que se muestra antes del precio)
+     ============================================================ */
+  const CURRENCY = "RD$";
+
+  /* ============================================================
+     3) TUS POSTRES
+     ------------------------------------------------------------
+     Edita esta lista con tus productos reales.
+       - id    : identificador unico, sin espacios
+       - name  : nombre del postre
+       - desc  : descripcion corta (puede quedar como "")
+       - price : numero, sin simbolo. Pon 0 si el precio es "a consultar"
+       - img   : ruta de la foto. Sube tus fotos a una carpeta "img/"
+                 y escribe por ejemplo: "img/cheesecake.jpg"
+                 Si la dejas en "" se muestra un dibujo floral de relleno.
+     ============================================================ */
+  const PRODUCTS = [
+    { id: "p1", name: "Cheesecake de fresa",  desc: "Cremoso, con coulis de fresa natural.", price: 0, img: "" },
+    { id: "p2", name: "Tres leches",          desc: "El clasico, suave y bien empapado.",    price: 0, img: "" },
+    { id: "p3", name: "Brownie de chocolate", desc: "Humedo por dentro, intenso de cacao.",  price: 0, img: "" },
+    { id: "p4", name: "Tarta de limon",       desc: "Equilibrio entre dulce y citrico.",     price: 0, img: "" },
+    { id: "p5", name: "Cupcakes de vainilla", desc: "Bizcocho esponjoso con buttercream.",   price: 0, img: "" },
+    { id: "p6", name: "Flan de caramelo",     desc: "Sedoso, con caramelo casero.",          price: 0, img: "" },
+    { id: "p7", name: "Galletas surtidas",    desc: "Crujientes por fuera, suaves dentro.",   price: 0, img: "" },
+    { id: "p8", name: "Postre del dia",       desc: "Preguntanos por la creacion de hoy.",    price: 0, img: "" },
+  ];
+
+  /* ============================================================
+     LOGICA - normalmente no necesitas modificar nada de aqui abajo
+     ============================================================ */
+  const cart = {};
+  const $ = (s) => document.querySelector(s);
+  const fmt = (n) => CURRENCY + Number(n).toLocaleString("es-DO");
+  const floralSVG = '<span class="ph"><svg viewBox="0 0 200 210"><use href="#floral"/></svg><span>Trinidad Postres</span></span>';
+  const sprigThumb = '<svg viewBox="0 0 100 52"><use href="#sprig"/></svg>';
+  const find = (id) => PRODUCTS.find(p => p.id === id);
+
+  function renderProducts() {
+    const grid = $("#grid");
+    grid.innerHTML = "";
+    PRODUCTS.forEach(p => {
+      const card = document.createElement("article");
+      card.className = "card";
+      const hasImg = !!p.img;
+      const photoStyle = hasImg ? "style=\"background-image:url('" + p.img + "')\"" : "";
+      const priceHtml = p.price > 0 ? fmt(p.price) : '<small>A consultar</small>';
+      card.innerHTML =
+        '<div class="photo ' + (hasImg ? 'has-img' : '') + '" ' + photoStyle + '>' + floralSVG + '</div>' +
+        '<div class="body">' +
+          '<div class="name">' + p.name + '</div>' +
+          '<div class="desc">' + (p.desc || "") + '</div>' +
+          '<div class="row">' +
+            '<div class="price">' + priceHtml + '</div>' +
+            '<button class="add" data-id="' + p.id + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Agregar' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+      grid.appendChild(card);
+    });
+    grid.querySelectorAll(".add").forEach(btn =>
+      btn.addEventListener("click", () => addToCart(btn.dataset.id, btn)));
+  }
+
+  function addToCart(id, btn) {
+    cart[id] = (cart[id] || 0) + 1;
+    if (btn) {
+      const original = btn.innerHTML;
+      btn.classList.add("added");
+      btn.innerHTML = "&#10003; Agregado";
+      setTimeout(() => { btn.classList.remove("added"); btn.innerHTML = original; }, 850);
+    }
+    updateUI();
+  }
+
+  function changeQty(id, d) {
+    cart[id] = (cart[id] || 0) + d;
+    if (cart[id] <= 0) delete cart[id];
+    updateUI();
+  }
+
+  const entries = () => Object.keys(cart).map(id => ({ p: find(id), qty: cart[id] }));
+  const total = () => entries().reduce((s, e) => s + e.p.price * e.qty, 0);
+  const count = () => entries().reduce((s, e) => s + e.qty, 0);
+
+  function renderCart() {
+    const wrap = $("#items");
+    const list = entries();
+    if (!list.length) {
+      wrap.innerHTML =
+        '<div class="empty">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#cart-ico"/></svg>' +
+        '<p>Tu pedido esta vacio</p><span>Agrega postres para empezar</span></div>';
+      return;
+    }
+    wrap.innerHTML = "";
+    list.forEach(({ p, qty }) => {
+      const thumb = p.img
+        ? '<div class="thumb" style="background-image:url(\'' + p.img + '\')"></div>'
+        : '<div class="thumb">' + sprigThumb + '</div>';
+      const line = p.price > 0 ? fmt(p.price * qty) : "A consultar";
+      const row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML =
+        thumb +
+        '<div class="meta"><div class="n">' + p.name + '</div><div class="p">' + line + '</div></div>' +
+        '<div class="qty">' +
+          '<button data-id="' + p.id + '" data-d="-1" aria-label="Quitar uno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>' +
+          '<span>' + qty + '</span>' +
+          '<button data-id="' + p.id + '" data-d="1" aria-label="Agregar uno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>' +
+        '</div>';
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll(".qty button").forEach(b =>
+      b.addEventListener("click", () => changeQty(b.dataset.id, Number(b.dataset.d))));
+  }
+
+  function updateUI() {
+    $("#cartCount").textContent = count();
+    const t = total();
+    $("#total").textContent = t > 0 ? fmt(t) : "A consultar";
+    $("#checkout").disabled = count() === 0;
+    renderCart();
+  }
+
+  function buildMessage() {
+    let m = "Hola Trinidad Postres! Quiero hacer este pedido:%0A%0A";
+    entries().forEach(({ p, qty }) => {
+      const pr = p.price > 0 ? "  (" + fmt(p.price) + " c/u)" : "";
+      m += "- " + qty + " x " + p.name + pr + "%0A";
+    });
+    const t = total();
+    if (t > 0) m += "%0ATotal estimado: " + fmt(t);
+    m += "%0A%0AMe confirman disponibilidad y forma de pago? Gracias!";
+    return m;
+  }
+
+  function checkout() {
+    if (!count()) return;
+    window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + buildMessage(), "_blank");
+  }
+
+  const open = () => { $("#drawer").classList.add("open"); $("#overlay").classList.add("open"); };
+  const close = () => { $("#drawer").classList.remove("open"); $("#overlay").classList.remove("open"); };
+
+  $("#openCart").addEventListener("click", open);
+  $("#closeCart").addEventListener("click", close);
+  $("#overlay").addEventListener("click", close);
+  $("#checkout").addEventListener("click", checkout);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+  renderProducts();
+  updateUI();
+</script>
+</body>
+</html>
